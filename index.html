@@ -4,529 +4,1364 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>커머스 매출 분석 보고서</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
-    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    :root {
+      --bg-page: #f3f6fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --blue-primary: #1d4ed8;
+      --blue-bright: #2563eb;
+      --blue-soft: #eff6ff;
+      --teal-dark: #0f766e;
+      --teal-bright: #0d9488;
+      --purple-vip: #9333ea;
+      --amber-star: #f59e0b;
+      --red-alert: #dc2626;
+      --red-soft: #fef2f2;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.03);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+    }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
     }
 
     body {
-      background-color: #f2f2f2;
-      color: #222;
-      padding: 16px 20px;
-      min-width: 1200px;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 24px 40px;
     }
 
     .dashboard-container {
-      max-width: 1560px;
+      max-width: 1440px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    /* 상단 헤더 & 슬라이서 영역 */
-    .top-section {
+    /* Header */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-select,
+    .btn-reset {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-select:hover,
+    .btn-reset:hover {
+      border-color: #cbd5e1;
+      background-color: var(--bg-subtle);
+    }
+
+    .filter-select.active-filter,
+    .btn-reset.has-active {
+      border-color: var(--blue-bright);
+      background-color: var(--blue-soft);
+      color: var(--blue-primary);
+      font-weight: 600;
+    }
+
+    /* Quick Decision Bar */
+    .quick-view-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 0;
+    }
+
+    .quick-view-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-view-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-right: 2px;
+    }
+
+    .quick-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background-color: #ffffff;
+      color: var(--blue-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-chip:hover {
+      background-color: var(--blue-soft);
+    }
+
+    .quick-chip.active {
+      background-color: var(--blue-bright);
+      border-color: var(--blue-bright);
+      color: #ffffff;
+    }
+
+    .interaction-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Card Base */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px;
+    }
+
+    /* Insight Banner */
+    .insight-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background: linear-gradient(90deg, #f8faff 0%, #f3f7ff 100%);
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius-lg);
+    }
+
+    .insight-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1 1 560px;
+    }
+
+    .insight-badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: #e0e7ff;
+      color: var(--blue-primary);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .insight-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .pill-blue {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue-primary);
+      background-color: #dbeafe;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .pill-teal {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--teal-dark);
+      background-color: #ccfbf1;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .insight-text {
+      font-size: 13px;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .btn-strategy {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background-color: var(--blue-primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-strategy:hover {
+      background-color: #1e40af;
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-main-card {
+      grid-column: span 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 154px;
+    }
+
+    .kpi-side-stack {
+      grid-column: span 4;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .kpi-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .kpi-value-lg {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+      margin: 8px 0 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background-color: #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill-blue {
+      height: 100%;
+      background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill-teal {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e, #14b8a6);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .kpi-footer-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .mini-kpi-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .mini-kpi-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-value-md {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 4px 0 2px;
+    }
+
+    .text-red {
+      color: var(--red-alert);
+    }
+
+    .pill-red {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red-alert);
+      background-color: var(--red-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* Chart Sections */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .three-col-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
+      gap: 10px;
       margin-bottom: 12px;
     }
 
-    .left-header-kpi {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .title-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .title-badge {
-      background-color: #050505;
-      color: #ffffff;
-      font-size: 28px;
-      font-weight: 700;
-      padding: 14px 42px;
-      border-radius: 14px;
-      border: 2px solid #1e4b7a;
-      letter-spacing: -0.5px;
-      display: inline-block;
-    }
-
-    .filter-status-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .active-filter-badge {
-      background: #e1effe;
-      color: #0b4a82;
-      border: 1px solid #93c5fd;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      display: none;
-    }
-
-    .reset-btn {
-      background-color: #ffffff;
-      border: 1px solid #b8b8b8;
-      color: #333;
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .reset-btn:hover {
-      background-color: #0b4a82;
-      color: #fff;
-      border-color: #0b4a82;
-    }
-
-    /* KPI 카드 5개 */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-    }
-
-    .kpi-card {
-      background-color: #f8f8f8;
-      border: 1.5px solid #a6a6a6;
-      border-radius: 12px;
-      padding: 14px 10px;
-      text-align: center;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    }
-
-    .kpi-title {
+    .card-title {
       font-size: 15px;
       font-weight: 700;
-      color: #4a4a4a;
-      margin-bottom: 6px;
+      color: var(--text-main);
     }
 
-    .kpi-value {
-      font-size: 29px;
-      font-weight: 800;
-      color: #d32f2f;
-      letter-spacing: -0.5px;
+    .card-subtitle {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
-    /* 우측 슬라이서 3열 */
-    .slicers-wrapper {
-      display: flex;
-      gap: 20px;
-      background: transparent;
-      padding: 4px 6px;
+    .tag-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--blue-primary);
+      background-color: var(--blue-soft);
+      border: 1px solid #dbeafe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
-    .slicer-group {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      min-width: 125px;
+    .chart-box {
+      position: relative;
+      width: 100%;
     }
 
-    .slicer-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #333;
-      margin-bottom: 2px;
+    .chart-h-270 {
+      height: 270px;
     }
 
-    .slicer-item {
+    .chart-h-330 {
+      height: 330px;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 100%;
+      height: 215px;
       display: flex;
       align-items: center;
-      gap: 7px;
-      font-size: 13px;
-      color: #222;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .slicer-item input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-      accent-color: #0b4a82;
-      cursor: pointer;
-    }
-
-    /* 차트 패널 공통 스타일 */
-    .chart-card {
-      background-color: #ffffff;
-      border: 1.5px solid #a6a6a6;
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .chart-header {
-      background-color: #0b4a82;
-      color: #ffffff;
-      font-size: 17px;
-      font-weight: 700;
-      text-align: center;
-      padding: 9px 12px;
-      letter-spacing: -0.3px;
-    }
-
-    .chart-body {
-      padding: 12px 16px 14px 16px;
-      position: relative;
-      flex: 1;
-    }
-
-    .canvas-container {
-      position: relative;
-      width: 100%;
-      height: 245px;
-    }
-
-    .canvas-container-bottom {
-      position: relative;
-      width: 100%;
-      height: 260px;
-    }
-
-    /* 중단 2열 그리드 */
-    .middle-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.08fr;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    /* 하단 3열 그리드 */
-    .bottom-grid {
-      display: grid;
-      grid-template-columns: 1.85fr 0.72fr 0.72fr;
-      gap: 12px;
+      justify-content: center;
     }
 
     .donut-center-text {
       position: absolute;
-      top: 56%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 22px;
-      font-weight: 800;
-      color: #222;
-      pointer-events: none;
       text-align: center;
+      pointer-events: none;
     }
 
-    .hint-text {
-      font-size: 12px;
-      color: #666;
+    .donut-center-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .donut-center-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 1px;
+    }
+
+    .custom-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 540px;
+      width: 100%;
+      padding: 22px 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      border: none;
+      background: #f1f5f9;
+      color: #334155;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .modal-list {
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 1120px) {
+      .kpi-main-card,
+      .kpi-side-stack {
+        grid-column: span 12;
+      }
+
+      .three-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 780px) {
+      body {
+        padding: 14px 12px 28px;
+      }
+
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mini-kpi-row {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-value-lg {
+        font-size: 25px;
+      }
     }
   </style>
 </head>
 <body>
   <div class="dashboard-container">
-    <!-- 상단 영역 -->
-    <div class="top-section">
-      <div class="left-header-kpi">
-        <div class="title-bar">
-          <div class="title-badge">커머스 매출 분석 보고서</div>
-          <div class="filter-status-bar">
-            <span class="hint-text">※ 그래프 막대·조각 클릭 시 전체 차트 상호 연동</span>
-            <span id="activeFilterBadge" class="active-filter-badge"></span>
-            <button class="reset-btn" onclick="resetAllFilters()">필터 초기화</button>
-          </div>
-        </div>
-
-        <!-- KPI 카드 5종 -->
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-title">총 실매출액(원)</div>
-            <div class="kpi-value" id="kpiSales">0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-title">총 영업이익(원)</div>
-            <div class="kpi-value" id="kpiProfit">0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-title">총 판매수량</div>
-            <div class="kpi-value" id="kpiQty">0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-title">총 채널수수료(원)</div>
-            <div class="kpi-value" id="kpiFee">0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-title">리뷰평점(5점)</div>
-            <div class="kpi-value" id="kpiRating">0.00</div>
-          </div>
+    <!-- Top Header & Filters -->
+    <header class="top-header">
+      <div class="brand-title-wrap">
+        <div class="brand-icon" aria-hidden="true">C</div>
+        <div>
+          <h1 class="page-title">커머스 매출 분석 보고서</h1>
+          <p class="page-subtitle">인지공학·행동경제학 기반 수익성 및 고객 행동 진단</p>
         </div>
       </div>
 
-      <!-- 우측 슬라이서 3종 -->
-      <div class="slicers-wrapper">
-        <div class="slicer-group" id="slicerChannel">
-          <div class="slicer-title">판매채널</div>
-        </div>
-        <div class="slicer-group" id="slicerRegion">
-          <div class="slicer-title">권역구분</div>
-        </div>
-        <div class="slicer-group" id="slicerMarketing">
-          <div class="slicer-title">마케팅유입경로</div>
-        </div>
-      </div>
-    </div>
+      <div class="filter-controls" role="region" aria-label="대시보드 필터">
+        <select id="channelFilter" class="filter-select" aria-label="판매채널 선택">
+          <option value="ALL">판매채널 (전체)</option>
+          <option value="자사몰">자사몰</option>
+          <option value="외부몰">외부몰</option>
+        </select>
 
-    <!-- 중단 2개 차트 -->
-    <div class="middle-grid">
-      <div class="chart-card">
-        <div class="chart-header">카테고리별 매출/영업이익</div>
-        <div class="chart-body">
-          <div class="canvas-container">
-            <canvas id="categoryChart"></canvas>
-          </div>
-        </div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-header">연령대별 판매수량</div>
-        <div class="chart-body">
-          <div class="canvas-container">
-            <canvas id="ageChart"></canvas>
-          </div>
-        </div>
-      </div>
-    </div>
+        <select id="regionFilter" class="filter-select" aria-label="권역구분 선택">
+          <option value="ALL">권역구분 (전체)</option>
+          <option value="수도권">수도권</option>
+          <option value="비수도권">비수도권</option>
+        </select>
 
-    <!-- 하단 3개 차트 -->
-    <div class="bottom-grid">
-      <div class="chart-card">
-        <div class="chart-header">상품별 매출/영업이익/판매수량</div>
-        <div class="chart-body">
-          <div class="canvas-container-bottom">
-            <canvas id="productChart"></canvas>
+        <select id="utmFilter" class="filter-select" aria-label="유입경로 선택">
+          <option value="ALL">유입경로 (전체)</option>
+          <option value="검색광고">검색광고</option>
+          <option value="소셜/콘텐츠">소셜/콘텐츠</option>
+          <option value="직접/CRM">직접/CRM</option>
+        </select>
+
+        <button type="button" id="resetBtn" class="btn-reset">↻ 필터 초기화</button>
+      </div>
+    </header>
+
+    <!-- Quick Decision View -->
+    <section class="quick-view-bar" aria-label="빠른 의사결정 뷰">
+      <div class="quick-view-left">
+        <span class="quick-view-label">빠른 의사결정 뷰:</span>
+        <button type="button" class="quick-chip" data-preset="d2c">🎯 고마진 자사몰 집중</button>
+        <button type="button" class="quick-chip" data-preset="vip">👑 VIP 핵심 고객</button>
+        <button type="button" class="quick-chip" data-preset="genz">✨ 20대 핵심 구매층</button>
+      </div>
+      <span id="activeFilterStatus" class="interaction-hint">차트 막대·조각 클릭 시 전체 지표가 즉시 연동됩니다</span>
+    </section>
+
+    <!-- Behavioral Economics Banner -->
+    <section class="insight-banner" aria-label="행동경제학 진단 요약">
+      <div class="insight-left">
+        <div class="insight-badge-icon" aria-hidden="true">💡</div>
+        <div>
+          <div class="insight-tags">
+            <span class="pill-blue">행동경제학 진단 · 손실 회피 &amp; 기준점 분석</span>
+            <span id="bannerMarginPill" class="pill-teal">이익률 54.1%</span>
           </div>
+          <p id="insightBannerText" class="insight-text">
+            현재 채널 수수료로 총 1,384,790원(매출의 12.4%)이 지출되고 있습니다. 고수수료 외부몰 트래픽 일부를 자사몰로 전환 시 약 484,676원의 추가 영업이익 방어가 가능합니다.
+          </p>
         </div>
       </div>
-      <div class="chart-card">
-        <div class="chart-header">회원 등급별 매출 비중</div>
-        <div class="chart-body">
-          <div class="canvas-container-bottom">
-            <canvas id="gradeChart"></canvas>
-            <div class="donut-center-text" id="gradeCenterText">20백만</div>
+      <button type="button" id="openStrategyBtn" class="btn-strategy">실행 전략 상세 보기</button>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="핵심 성과 지표">
+      <!-- 총 실매출액 -->
+      <article class="card kpi-main-card">
+        <div>
+          <div class="kpi-top-row">
+            <span class="kpi-label">총 실매출액</span>
+            <span id="salesDeltaBadge" class="pill-teal">+1.2% 목표 대비</span>
           </div>
+          <div id="kpiNetSales" class="kpi-value-lg">11,127,550원</div>
+        </div>
+        <div>
+          <div class="progress-track">
+            <div id="salesProgressBar" class="progress-fill-blue" style="width: 100%;"></div>
+          </div>
+          <p id="salesTargetNote" class="kpi-footer-note">기준 목표 11,000,000원 대비 (243건 거래)</p>
+        </div>
+      </article>
+
+      <!-- 총 영업이익 -->
+      <article class="card kpi-main-card">
+        <div>
+          <div class="kpi-top-row">
+            <span class="kpi-label">총 영업이익</span>
+            <span id="profitMarginBadge" class="pill-teal">이익률 54.1%</span>
+          </div>
+          <div id="kpiOpProfit" class="kpi-value-lg">6,018,160원</div>
+        </div>
+        <div>
+          <div class="progress-track">
+            <div id="profitProgressBar" class="progress-fill-teal" style="width: 98.4%;"></div>
+          </div>
+          <p class="kpi-footer-note">목표 영업이익률 55.0% 기준</p>
+        </div>
+      </article>
+
+      <!-- 우측 3개 보조 KPI -->
+      <div class="kpi-side-stack">
+        <article class="card mini-kpi-card">
+          <div class="kpi-top-row">
+            <span class="kpi-label">총 채널수수료 (비용 누수)</span>
+            <span id="feeRatioBadge" class="pill-red">매출의 12.4%</span>
+          </div>
+          <div id="kpiChannelFee" class="kpi-value-md text-red">1,384,790원</div>
+        </article>
+
+        <div class="mini-kpi-row">
+          <article class="card mini-kpi-card">
+            <span class="kpi-label">총 판매수량</span>
+            <div>
+              <div id="kpiQty" class="kpi-value-md">429개</div>
+              <p id="kpiOrdersNote" class="kpi-footer-note">243건 주문</p>
+            </div>
+          </article>
+
+          <article class="card mini-kpi-card">
+            <span class="kpi-label">리뷰평점 (5.0)</span>
+            <div>
+              <div id="kpiRating" class="kpi-value-md">4.44 ★</div>
+              <p class="kpi-footer-note">기준 4.50 대비 (-0.06)</p>
+            </div>
+          </article>
         </div>
       </div>
-      <div class="chart-card">
-        <div class="chart-header">월별 매출비중</div>
-        <div class="chart-body">
-          <div class="canvas-container-bottom">
-            <canvas id="monthChart"></canvas>
-            <div class="donut-center-text" id="monthCenterText">20백만</div>
+    </section>
+
+    <!-- Row 2: 카테고리별 매출·영업이익 & 연령대별 판매수량 -->
+    <section class="two-col-grid">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">카테고리별 매출 · 영업이익</h2>
+            <p class="card-subtitle">막대를 클릭하면 해당 카테고리로 전체 대시보드가 필터링됩니다</p>
+          </div>
+          <span id="topCategoryBadge" class="tag-pill">최고 매출: 선케어/베이스</span>
+        </div>
+        <div class="chart-box chart-h-270">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">연령대별 판매수량</h2>
+            <p class="card-subtitle">주력 타깃 코호트 집중도 (클릭 시 연령대 필터 연동)</p>
+          </div>
+          <span id="topAgeBadge" class="tag-pill">주력: 20대 후반</span>
+        </div>
+        <div class="chart-box chart-h-270">
+          <canvas id="ageChart"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Row 3: 상품별 매출·영업이익·판매수량 & 회원 등급별 매출 비중 & 월별 매출 비중 -->
+    <section class="three-col-grid">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">상품별 매출 · 영업이익 · 판매수량</h2>
+            <p class="card-subtitle">파레토 법칙(상위 3종 집중) — 상품 클릭 시 맞춤 전략 제안</p>
           </div>
         </div>
+        <div class="chart-box chart-h-330">
+          <canvas id="productChart"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">회원 등급별 매출 비중</h2>
+            <p class="card-subtitle">재구매·충성도 기여 분포</p>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <canvas id="tierChart"></canvas>
+          <div class="donut-center-text">
+            <div class="donut-center-label">합계</div>
+            <div id="tierCenterTotal" class="donut-center-val">1,113만</div>
+          </div>
+        </div>
+        <div id="tierLegend" class="custom-legend">
+          <span class="legend-item" data-tier="일반회원"><span class="legend-dot" style="background:#1d4ed8;"></span>일반회원</span>
+          <span class="legend-item" data-tier="신규회원"><span class="legend-dot" style="background:#0f766e;"></span>신규회원</span>
+          <span class="legend-item" data-tier="VIP회원"><span class="legend-dot" style="background:#9333ea;"></span>VIP회원</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">월별 매출 비중</h2>
+            <p class="card-subtitle">기간별 매출 흐름 (클릭 필터)</p>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <canvas id="monthChart"></canvas>
+          <div class="donut-center-text">
+            <div class="donut-center-label">누적</div>
+            <div id="monthCenterTotal" class="donut-center-val">1,113만</div>
+          </div>
+        </div>
+        <div id="monthLegend" class="custom-legend">
+          <span class="legend-item" data-month="7월"><span class="legend-dot" style="background:#1d4ed8;"></span>7월</span>
+          <span class="legend-item" data-month="8월"><span class="legend-dot" style="background:#3b82f6;"></span>8월</span>
+          <span class="legend-item" data-month="9월"><span class="legend-dot" style="background:#6366f1;"></span>9월</span>
+          <span class="legend-item" data-month="10월"><span class="legend-dot" style="background:#0f766e;"></span>10월</span>
+          <span class="legend-item" data-month="11월"><span class="legend-dot" style="background:#9333ea;"></span>11월</span>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <!-- Action Strategy Modal -->
+  <div id="strategyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-title">실행 전략 제안</h3>
+        <button type="button" id="closeModalBtn" class="modal-close" aria-label="닫기">✕</button>
+      </div>
+      <p id="modalSummary" class="card-subtitle" style="font-size:13px; color:#334155;"></p>
+      <ul id="modalActionList" class="modal-list"></ul>
+      <div class="modal-actions">
+        <button type="button" id="confirmModalBtn" class="btn-strategy">확인</button>
       </div>
     </div>
   </div>
 
   <script>
-    Chart.register(ChartDataLabels);
+    (function () {
+      const BASE_DATA = {
+        netSales: 11127550,
+        targetSales: 11000000,
+        opProfit: 6018160,
+        channelFee: 1384790,
+        qty: 429,
+        orders: 243,
+        rating: 4.44,
+        categories: {
+          labels: ['선케어/베이스', '스킨케어', '기획세트', '헤어/바디'],
+          salesMan: [388, 315, 282, 128],
+          profitMan: [204, 174, 138, 68]
+        },
+        ages: {
+          labels: ['20대 후반(사회초년생)', '20대 초반(대학생)', '30대', '40대 이상'],
+          qty: [151, 119, 83, 76]
+        },
+        products: {
+          labels: [
+            '베스트셀러 듀오 기프트박스',
+            '글로우 쿠션 파운데이션',
+            '톤업 무기지차 선크림',
+            '시카 진정 수분크림',
+            '히알루론 수분 세럼',
+            '아르간 헤어 에센스',
+            '머스크 퍼퓸 바디로션',
+            '약산성 폼클렌저',
+            '여행용 미니어처 4종 키트'
+          ],
+          salesMan: [238, 229, 158, 148, 118, 66, 63, 46, 28],
+          profitMan: [118, 116, 91, 78, 64, 39, 32, 28, 22]
+        },
+        tiers: {
+          labels: ['일반회원', '신규회원', 'VIP회원'],
+          values: [623, 290, 200],
+          colors: ['#1d4ed8', '#0f766e', '#9333ea']
+        },
+        months: {
+          labels: ['7월', '8월', '9월', '10월', '11월'],
+          values: [185, 215, 238, 245, 230],
+          colors: ['#1d4ed8', '#3b82f6', '#6366f1', '#0f766e', '#9333ea']
+        }
+      };
 
-    // 차원 테이블 정의
-    const DIMS = {
-      ch: ['네이버 스마트스토어', '무신사 뷰티', '올리브영 온·오프라인', '자사몰(웹/앱)', '쿠팡 로켓배송'],
-      rg: ['수도권', '영남권', '충청권', '호남권'],
-      mk: ['네이버 검색광고', '유튜브 뷰티 크리에이터', '인스타그램 릴스/광고', '자사몰 푸시알림', '지인추천/리뷰'],
-      ct: ['스킨케어', '선케어/베이스', '기획세트', '헤어/바디'],
-      pr: ['글로우 쿠션 파운데이션', '베스트셀러 듀오 기프트박스', '시카 진정 수분크림', '히알루론 수분 세럼', '톤업 무기자차 선크림', '머스크 퍼퓸 바디로션', '약산성 폼클렌저', '아르간 헤어 에센스', '여행용 미니어처 4종 키트'],
-      ag: ['20대 후반(사회초년생)', '20대 초반(대학생)', '30대', '40대 이상'],
-      gr: ['일반회원', '신규회원', 'VIP회원'],
-      mo: ['July', 'August', 'September', 'October', 'November']
-    };
+      const state = {
+        channel: 'ALL',
+        region: 'ALL',
+        utm: 'ALL',
+        preset: null,
+        selectedCategory: null,
+        selectedAge: null,
+        selectedMonth: null,
+        selectedTier: null,
+        selectedProduct: null
+      };
 
-    // 엑셀 원본 450건 압축 데이터 [ch, rg, mk, ct, pr, ag, gr, mo, qt, sl, fe, pf, rt]
-    const RAW_DATA = [
-      [2,0,3,2,1,1,0,0,1,45900,10100,18300,5.0],[2,0,2,1,4,2,1,0,2,41800,9200,20200,4.4],[4,1,2,1,4,1,1,0,1,18700,2800,9700,5.0],
-      [1,2,1,1,0,0,1,0,2,66500,11970,32530,4.1],[2,0,3,0,2,1,1,0,1,32000,7040,15460,5.0],[3,2,2,1,0,3,1,0,1,31500,940,19560,4.6],
-      [2,3,2,3,7,0,1,0,1,21600,4750,10350,4.8],[3,0,2,0,2,2,2,0,2,64000,1920,43080,4.8],[3,0,4,1,4,0,2,0,3,52800,1580,32620,4.0],
-      [1,0,1,1,0,1,1,0,3,99750,17960,48790,5.0],[4,0,1,2,1,1,0,0,2,102600,15390,52210,3.8],[1,1,4,3,7,3,1,0,1,24000,4320,13180,3.8],
-      [3,0,3,2,1,3,0,0,2,86400,2590,48810,5.0],[0,3,0,1,4,2,2,0,1,19800,1190,12410,4.5],[1,0,0,1,4,1,0,0,1,20900,3760,10940,4.7],
-      [3,1,4,1,0,0,1,0,2,59500,1780,35720,4.4],[1,3,3,0,2,0,1,0,3,96000,17280,50220,4.5],[4,2,0,0,2,2,0,0,1,28800,4320,14980,4.4],
-      [4,2,2,0,6,2,0,0,1,14400,2160,8240,4.9],[2,1,3,1,0,0,1,0,1,35000,7700,16300,3.9],[4,2,2,0,2,1,0,0,1,27200,4080,13620,4.0],
-      [2,0,2,1,4,1,0,0,1,19800,4360,9240,4.0],[3,0,1,3,5,2,0,0,2,37400,1120,23280,4.0],[0,1,4,1,0,0,0,0,3,94500,5670,55830,5.0],
-      [1,3,2,3,5,2,0,0,2,39600,7130,19470,4.0],[0,0,3,2,1,0,0,0,3,137700,8260,76940,4.9],[1,1,2,1,4,0,0,0,1,19800,3560,10040,4.6],
-      [0,2,3,2,8,0,0,0,3,45900,2750,26650,4.4],[1,1,1,2,1,2,1,0,2,91800,16520,40280,4.8],[3,2,3,0,6,0,1,0,1,14400,430,9970,4.5],
-      [3,0,2,3,5,1,0,0,1,19800,590,12710,3.8],[0,3,3,3,7,0,0,0,2,45600,2740,29860,4.3],[2,0,3,0,3,1,0,0,1,23800,5240,11360,4.9],
-      [2,1,0,2,8,2,0,0,2,32400,7130,14270,3.8],[2,1,2,0,6,1,2,0,2,27200,5980,13220,4.7],[4,0,1,2,8,0,1,0,1,18000,2700,9800,4.7],
-      [0,3,4,1,0,1,1,0,2,66500,3990,40510,5.0],[4,0,0,1,0,2,1,0,1,31500,4720,15780,4.2],[2,1,2,1,4,2,1,0,2,39600,8710,18490,4.3],
-      [0,0,3,0,3,0,2,0,1,25200,1510,16490,4.8],[2,2,0,3,5,1,0,0,3,56100,12340,24260,3.8],[0,3,2,3,5,1,0,0,2,37400,2240,22160,4.9],
-      [3,1,3,0,2,1,0,0,1,28800,860,18440,5.0],[3,0,3,0,3,2,2,0,2,47600,1430,31770,4.8],[2,0,3,0,2,1,2,0,2,57600,12670,25930,4.7],
-      [2,0,2,0,3,2,0,0,1,23800,5240,11360,4.5],[0,1,3,1,4,2,0,0,1,18700,1120,11380,4.0],[2,3,2,2,8,0,0,0,1,15300,3370,6430,4.8],
-      [0,1,4,0,2,0,2,0,1,28800,1730,17570,4.8],[2,2,4,0,3,2,1,0,1,28000,6160,14640,4.9],[2,1,2,2,1,1,0,0,1,51300,11290,22510,4.7],
-      [4,1,2,0,6,0,2,0,1,13600,2040,7560,4.2],[4,1,4,1,0,2,0,0,2,63000,9450,31550,4.5],[1,0,1,1,4,0,0,0,2,41800,7520,21880,4.5],
-      [2,1,2,1,4,3,0,0,3,62700,13790,30310,4.0],[0,0,2,0,2,0,2,0,2,54400,3260,32140,3.9],[2,0,4,0,3,0,2,0,3,67200,14780,30820,4.3],
-      [2,2,1,2,8,0,1,0,1,17100,3760,7840,5.0],[4,0,0,2,1,1,1,0,2,91800,13770,43030,4.8],[4,0,4,0,2,2,0,0,2,57600,8640,29960,4.5],
-      [0,0,3,1,4,0,0,0,1,22000,1320,14480,4.6],[1,2,1,2,8,3,0,0,2,34200,6160,17040,4.6],[3,0,0,1,4,3,0,0,3,66000,1980,45420,4.8],
-      [0,1,0,0,2,2,2,0,3,76800,4610,43690,4.4],[4,0,2,1,0,0,2,0,1,28000,4200,12800,4.6],[1,0,4,1,4,3,0,0,2,39600,7130,20070,4.3],
-      [0,1,2,1,4,3,1,0,3,59400,3560,37240,4.6],[3,0,2,3,5,2,0,0,2,39600,1190,25410,4.6],[2,0,2,2,1,1,1,0,3,137700,30290,54910,4.3],
-      [3,0,3,1,4,1,1,0,1,22000,660,15140,4.9],[0,0,0,0,3,1,0,0,2,47600,2860,30340,4.6],[0,3,1,0,2,3,1,0,2,57600,3460,35140,4.5],
-      [3,1,0,2,8,2,1,0,1,17100,510,11090,4.2],[0,1,2,0,2,2,1,0,2,57600,3460,35140,4.3],[2,0,2,3,7,0,0,0,2,40800,8980,18820,4.5],
-      [2,0,4,2,8,1,0,0,2,30600,6730,12870,3.6],[0,3,0,0,3,0,1,0,2,47600,2860,30340,4.3],[2,2,1,1,0,1,1,0,2,70000,15400,32600,4.7],
-      [0,3,0,0,3,1,1,0,1,23800,1430,15170,4.3],[4,2,3,3,7,0,0,0,3,68400,10260,38640,4.7],[3,0,3,0,6,3,0,0,2,27200,820,18380,4.6],
-      [2,3,4,1,0,3,0,0,3,89250,19640,36610,4.5],[2,0,3,0,6,1,2,0,1,12800,2820,5980,4.8],[1,1,1,0,6,0,1,0,1,14400,2590,7810,4.5],
-      [0,0,2,1,0,2,0,0,3,89250,5360,50890,4.5],[0,1,2,1,0,0,2,0,2,56000,3360,30640,4.2],[4,1,2,2,1,1,0,0,2,91800,13770,43030,4.4],
-      [0,2,2,0,3,1,0,0,1,25200,1510,16490,4.3],[2,2,3,0,2,0,2,0,1,25600,5630,10470,4.3],[3,0,1,0,2,0,2,0,1,25600,770,15330,4.8],
-      [2,1,3,1,4,2,1,0,1,18700,4110,8390,4.0],[3,0,3,1,4,0,2,0,2,37400,1120,23880,4.8],[4,2,4,0,3,1,0,0,2,47600,7140,26060,4.5],
-      [1,2,1,2,8,0,0,0,3,51300,9230,25570,4.0],[2,3,0,0,3,0,0,0,2,50400,11090,24910,3.9],[0,0,0,1,4,0,0,0,1,18700,1120,11380,4.8],
-      [2,2,1,3,7,0,2,0,1,19200,4220,8480,3.8],[0,2,1,1,4,3,0,0,1,22000,1320,14480,4.6],[1,1,1,2,1,1,1,0,1,51300,9230,24570,4.8],
-      [4,1,0,2,1,1,2,0,1,43200,6480,19220,4.6],[3,1,0,1,4,0,2,0,2,35200,1060,21740,4.4],[0,3,1,3,7,0,0,0,1,22800,1370,14930,4.6],
-      [0,0,3,3,7,3,1,0,1,22800,1370,14930,4.9],[3,2,4,0,6,3,1,0,2,32000,960,23040,4.9],[2,1,4,2,1,1,1,0,1,48600,10690,20410,4.7],
-      [0,1,3,1,0,0,0,0,3,89250,5360,50890,4.4],[3,1,4,3,7,2,1,0,2,43200,1300,28900,3.9],[4,2,2,0,3,1,0,0,1,25200,3780,14220,4.7],
-      [4,1,1,0,3,1,0,0,3,71400,10710,39090,4.8],[3,2,4,2,1,0,0,0,1,48600,1460,29640,4.6],[0,0,0,2,1,1,0,0,3,153900,9230,92170,4.7],
-      [3,0,2,3,5,1,0,0,2,39600,1190,25410,4.2],[2,3,3,2,8,3,1,0,1,16200,3560,7140,4.5],[0,1,1,0,6,1,1,0,3,43200,2590,28610,4.4],
-      [2,0,4,0,6,3,0,0,3,40800,8980,19820,4.3],[4,1,2,0,6,1,1,0,1,14400,2160,8240,4.0],[4,1,1,1,4,1,1,0,1,19800,2970,10630,4.7],
-      [2,1,1,1,4,3,0,0,1,18700,4110,8390,4.4],[0,3,0,1,4,0,1,0,3,59400,3560,37240,3.7],[0,3,2,1,0,0,0,0,2,59500,3570,33930,4.6],
-      [0,0,3,1,0,0,1,0,2,59500,3570,33930,4.6],[3,1,0,2,1,3,2,0,2,86400,2590,48810,4.5],[0,0,2,0,3,3,1,0,3,75600,4540,49460,3.8],
-      [4,1,2,1,0,1,1,0,1,29750,4460,14290,4.8],[4,1,4,0,3,1,2,0,1,22400,3360,11840,4.5],[4,3,2,3,7,0,0,0,1,20400,3060,10840,4.3],
-      [4,1,4,1,0,2,0,0,1,35000,5250,18750,4.4],[2,0,0,3,5,2,0,0,3,59400,13070,26830,4.1],[3,0,3,0,2,0,2,0,3,76800,2300,46000,4.5],
-      [4,0,2,0,6,0,2,0,3,38400,5760,20640,4.5],[2,0,1,0,2,1,1,0,1,30400,6690,14210,3.8],[3,2,2,0,6,0,0,0,1,16000,480,11520,4.3],
-      [0,1,2,0,3,1,2,0,2,44800,2690,27710,4.4],[2,1,2,2,1,1,1,0,1,45900,10100,18300,4.3],[2,1,2,0,3,2,2,0,3,67200,14780,30820,4.6],
-      [4,0,1,1,0,1,0,0,2,59500,8920,28580,3.7],[3,0,3,1,4,3,0,0,2,37400,1120,23880,4.9],[3,1,3,0,3,1,0,0,2,56000,1680,39920,4.3],
-      [1,2,0,3,7,2,2,0,3,57600,10370,27730,4.5],[2,0,2,1,4,0,1,0,3,59400,13070,27730,4.5],[0,1,1,2,8,2,0,0,2,34200,2050,21150,4.0],
-      [2,0,2,2,8,2,1,0,1,16200,3560,7140,4.8],[3,0,3,3,7,3,1,0,1,20400,610,13290,4.4],[0,3,4,1,4,0,0,0,3,62700,3760,40340,4.6],
-      [4,1,0,0,6,0,1,0,2,27200,4080,15120,3.9],[0,0,0,3,5,2,1,0,1,18700,1120,11080,3.9],[3,2,1,1,4,0,0,0,3,56100,1680,35820,4.9],
-      [0,0,2,1,4,3,2,0,3,52800,3170,31030,4.5],[0,0,1,1,4,0,0,0,1,19800,1190,12410,4.4],[4,0,1,2,1,3,0,0,3,137700,20660,64540,4.8],
-      [0,1,4,3,7,1,2,0,3,57600,3460,34640,4.6],[1,2,1,1,4,1,2,0,1,17600,3170,8230,4.9],[0,0,1,2,1,1,0,0,2,102600,6160,61440,4.1],
-      [1,2,1,0,2,3,1,0,1,27200,4900,12800,4.9],[4,2,4,0,2,3,2,0,3,76800,11520,36780,3.8],[0,2,2,1,4,3,0,0,3,59400,3560,37240,4.6],
-      [0,0,4,0,2,1,2,0,3,76800,4610,43690,4.5],[2,1,0,2,1,1,0,0,3,145800,32080,61220,4.7],[2,1,2,1,0,2,0,0,1,29750,6540,12210,4.4],
-      [4,1,4,1,4,3,1,0,2,44000,6600,25000,4.6],[0,3,4,1,0,0,0,0,2,66500,3990,40510,4.5],[3,2,3,3,7,2,1,0,2,40800,1220,26580,4.5],
-      [1,3,1,1,4,3,0,0,2,39600,7130,20070,4.6],[0,1,3,2,1,0,0,0,1,45900,2750,25650,4.3],[2,0,4,1,0,0,0,0,3,105000,23100,48900,4.4],
-      [0,0,4,1,0,0,0,0,1,29750,1780,16970,4.7],[2,3,4,0,6,3,0,0,1,15200,3340,7860,3.9],[2,1,1,0,3,3,0,0,1,25200,5540,12460,4.5],
-      [1,3,1,2,1,3,0,0,2,91800,16520,40280,4.5],[3,1,3,1,4,0,1,0,2,37400,1120,23880,4.0],[3,1,2,2,1,0,1,0,2,91800,2750,54050,4.3],
-      [0,1,2,2,8,3,1,0,3,51300,3080,31720,4.3],[0,0,2,0,3,2,0,0,3,75600,4540,49460,4.3],[0,3,0,0,3,3,2,0,1,22400,1340,13860,4.4],
-      [4,1,2,1,0,0,1,0,1,31500,4720,15780,3.9],[0,0,3,1,0,1,1,0,1,31500,1890,18610,4.2],[1,2,1,2,1,1,0,0,2,97200,17500,44700,4.1],
-      [0,2,2,3,5,2,0,0,3,56100,3370,33230,4.0],[1,1,1,2,1,2,1,0,1,51300,9230,24570,4.3],[2,0,0,2,1,0,1,0,1,48600,10690,20410,4.3],
-      [0,1,3,0,3,1,0,0,2,50400,3020,32980,4.4],[3,2,4,1,4,0,0,0,3,59400,1780,39020,4.9],[2,1,4,1,0,2,0,0,3,105000,23100,48900,4.3],
-      [2,0,3,3,5,1,0,0,1,19800,4360,8940,3.9],[1,1,1,1,0,1,1,0,1,35000,6300,17700,4.5],[2,0,3,1,0,0,2,0,1,28000,6160,10840,4.7],
-      [4,2,2,3,7,0,0,0,3,68400,10260,38640,4.2],[4,1,1,2,8,0,0,0,1,16200,2430,8270,4.5],[3,2,3,0,2,2,0,0,3,86400,2590,55310,4.5],
-      [0,2,0,0,3,0,1,0,1,25200,1510,16490,4.7],[1,0,2,1,4,1,0,0,3,66000,11880,35520,4.5],[3,1,3,1,4,1,2,0,2,35200,1060,21740,4.4],
-      [2,2,2,0,2,1,2,0,1,25600,5630,10470,4.9],[3,1,3,3,5,0,0,0,1,22000,660,14840,4.6],[3,0,1,0,6,2,1,0,2,28800,860,19940,4.8],
-      [3,0,4,0,2,2,2,0,1,25600,770,15330,4.4],[3,2,3,0,6,0,0,0,3,40800,1220,27580,4.8],[4,1,0,1,0,0,1,0,1,29750,4460,14290,4.2],
-      [3,0,3,0,2,0,0,0,3,81600,2450,50650,4.4],[3,0,3,1,0,0,1,0,1,29750,890,17860,4.8],[1,1,2,0,2,0,0,0,1,32000,5760,16740,4.7],
-      [1,2,0,1,0,1,0,0,1,35000,6300,17700,4.3],[2,0,2,0,3,0,1,0,1,23800,5240,11360,3.9],[0,0,0,0,6,3,1,0,1,15200,910,10290,4.3],
-      [0,0,0,0,6,0,0,0,1,14400,860,9540,4.4],[4,0,2,3,5,0,0,0,2,35200,5280,16920,4.2],[2,0,4,0,2,1,0,0,2,60800,13380,28420,4.6],
-      [0,2,2,1,0,1,1,0,2,63000,3780,37220,4.7],[2,1,1,1,0,1,0,0,2,70000,15400,32600,3.9],[4,2,3,1,4,0,0,0,2,44000,6600,25000,4.2],
-      [4,2,4,1,0,0,0,0,1,29750,4460,14290,4.7],[1,0,2,1,0,3,1,0,1,35000,6300,17700,4.6],[3,1,3,0,2,1,2,0,1,25600,770,15330,4.8],
-      [0,3,3,1,0,1,1,0,1,33250,2000,20250,4.7],[4,0,1,1,0,2,2,0,1,28000,4200,12800,4.3],[1,3,4,1,0,0,2,0,1,28000,5040,11960,4.8],
-      [0,0,4,3,7,0,1,0,1,20400,1220,12680,4.5],[2,1,1,0,2,1,1,0,1,27200,5980,11720,4.4],[3,2,4,0,3,0,2,0,2,44800,1340,29060,4.2],
-      [3,0,3,0,2,0,2,0,1,25600,770,15330,4.3],[3,2,4,2,8,1,2,0,2,28800,860,16940,3.8],[1,0,1,1,4,0,0,0,2,44000,7920,23680,4.3],
-      [2,0,2,2,1,1,0,0,2,102600,22570,45030,4.6],[3,2,2,0,6,3,1,0,1,16000,480,11520,4.1],[0,1,3,3,7,3,1,0,3,61200,3670,38030,4.5],
-      [2,0,4,1,0,0,0,0,3,94500,20790,40710,3.9],[4,2,2,0,3,2,1,0,1,25200,3780,14220,4.5],[4,0,3,0,3,0,0,0,1,25200,3780,14220,4.3],
-      [1,2,3,1,0,3,0,0,3,89250,16060,40190,4.7],[2,0,2,3,5,2,1,0,2,37400,8230,16170,4.6],[2,0,2,3,5,1,0,0,3,52800,11620,21680,4.5],
-      [3,2,2,2,1,1,0,0,1,45900,1380,27020,4.7],[4,1,2,0,2,1,1,0,1,28800,4320,14980,4.3],[2,0,2,0,3,0,0,0,2,50400,11090,24910,4.1],
-      [3,2,4,2,1,1,0,0,2,108000,3240,69760,4.7],[1,0,1,1,4,1,1,0,2,41800,7520,21880,4.3],[4,2,1,1,0,2,0,0,1,33250,4990,17260,3.9],
-      [2,0,2,1,0,3,2,0,1,28000,6160,10840,4.4],[1,3,1,0,2,0,1,0,2,54400,9790,25610,4.3],[1,3,4,3,5,0,2,0,1,17600,3170,7930,4.8],
-      [2,1,2,3,5,2,0,0,2,35200,7740,14460,4.1],[3,0,3,0,6,2,1,0,1,13600,410,9190,4.5],[3,2,4,2,8,2,1,0,1,18000,540,11960,4.3],
-      [2,1,1,1,0,0,0,0,1,35000,7700,16300,4.4],[2,0,2,1,0,1,0,0,2,59500,13090,24410,3.9],[1,3,1,0,6,2,0,0,2,27200,4900,14300,3.9],
-      [1,0,1,1,4,0,0,0,3,56100,10100,27400,4.5],[2,0,4,0,2,3,2,0,2,51200,11260,20940,4.5],[4,0,2,0,2,2,0,0,1,28800,4320,14980,4.5],
-      [0,0,2,0,6,0,0,0,1,14400,860,9540,4.4],[2,2,2,0,3,3,0,0,3,79800,17560,40640,4.2],[2,3,1,0,6,1,2,0,3,38400,8450,17950,3.9],
-      [0,1,3,0,3,2,1,0,2,56000,3360,38240,4.5],[2,1,2,1,0,0,0,0,2,59500,13090,24410,3.9],[0,0,3,1,4,0,0,0,1,19800,1190,12410,4.8],
-      [4,2,2,3,7,0,0,0,2,40800,6120,21680,4.3],[2,1,1,1,0,1,2,0,1,28000,6160,10840,4.1],[3,0,2,1,4,1,2,0,2,35200,1060,21740,4.7],
-      [3,0,3,0,2,1,2,0,3,76800,2300,46000,4.6],[4,1,2,1,0,0,1,0,2,63000,9450,31550,3.8],[2,1,2,2,1,3,2,0,1,43200,9500,16200,4.6],
-      [3,1,0,2,1,0,0,0,1,45900,1380,27020,4.5],[4,1,0,2,1,2,0,0,2,91800,13770,43030,4.7],[2,0,2,0,2,0,1,0,1,28800,6340,12960,4.5],
-      [3,2,4,0,2,3,1,0,1,32000,960,21540,4.1],[3,0,4,2,1,1,0,0,1,45900,1380,27020,4.3],[1,3,1,0,2,0,2,0,2,51200,9220,22980,4.1],
-      [0,0,3,0,6,3,1,0,1,13600,820,8780,4.2],[0,1,2,0,6,1,2,0,1,12800,770,8030,4.4],[3,2,2,0,2,1,0,0,2,57600,1730,36870,4.2],
-      [3,0,2,3,5,1,0,0,1,18700,560,11640,4.1],[3,1,2,3,5,0,2,0,2,35200,1060,21140,4.7],[1,0,1,3,5,3,2,0,2,35200,6340,15860,4.6],
-      [3,1,3,1,4,2,1,0,1,19800,590,13010,4.5],[2,1,4,3,5,1,0,0,1,19800,4360,8940,4.2],[0,2,4,1,4,2,1,0,3,59400,3560,37240,4.6],
-      [4,2,1,1,4,0,1,0,1,19800,2970,10630,4.1],[3,0,3,1,0,0,1,0,1,29750,890,17860,3.8],[0,0,4,0,3,2,2,0,2,44800,2690,27710,4.0],
-      [2,0,2,0,6,3,0,0,1,13600,2990,6610,4.3],[2,0,1,3,5,2,0,0,1,22000,4840,10660,3.8],[3,1,3,3,7,0,0,0,1,21600,650,14450,4.3],
-      [0,3,2,2,1,2,0,0,1,51300,3080,30720,4.3],[2,0,3,0,2,0,1,0,2,54400,11970,23430,4.3],[2,0,2,0,2,2,1,0,1,28800,6340,12960,4.5],
-      [4,0,0,0,3,2,0,0,3,75600,11340,42660,4.2],[4,2,1,3,7,2,1,0,2,45600,6840,25760,4.3],[3,0,4,1,0,1,0,0,2,63000,1890,39110,4.5],
-      [1,0,2,0,2,1,1,0,1,28800,5180,14120,4.1],[3,0,4,0,2,2,0,0,2,64000,1920,43080,4.9],[3,1,3,3,5,1,0,0,2,37400,1120,23280,4.4],
-      [3,0,3,2,8,2,0,0,3,48600,1460,30640,4.1],[1,0,1,1,4,0,1,0,1,18700,3370,9130,3.8],[2,1,1,1,4,1,1,0,2,37400,8230,16770,4.3],
-      [1,2,1,3,7,0,0,0,1,20400,3670,10230,4.7],[0,3,0,1,4,1,1,0,3,62700,3760,40340,4.8],[1,1,1,3,7,1,0,0,1,22800,4100,12200,3.8],
-      [3,0,4,3,5,2,0,0,2,37400,1120,23280,4.3],[1,3,3,1,0,0,0,0,3,99750,17960,48790,4.9],[1,3,1,3,7,0,1,0,1,21600,3890,11210,3.9],
-      [3,0,1,0,6,2,2,0,1,12800,380,8420,4.4],[3,2,4,2,8,0,1,0,2,34200,1030,22170,3.9],[4,2,1,1,4,1,0,0,1,19800,2970,10630,4.1],
-      [2,0,4,0,3,1,0,0,3,75600,16630,37370,4.3],[0,1,0,2,1,1,1,0,1,51300,3080,30720,4.4],[4,0,1,0,6,3,0,0,3,43200,6480,24720,4.3],
-      [0,0,2,1,0,2,0,0,3,89250,5360,50890,4.7],[1,0,1,3,5,1,0,0,1,17600,3170,7930,4.6],[3,0,4,1,0,0,0,0,1,33250,1000,21250,4.6],
-      [2,1,2,0,3,2,2,0,1,22400,4930,10270,4.6],[4,1,1,1,0,1,1,0,1,31500,4720,15780,4.4],[1,1,1,2,1,0,0,0,1,45900,8260,20140,4.4],
-      [3,1,2,2,1,3,0,0,1,51300,1540,32260,4.6],[2,0,1,0,2,0,0,0,2,57600,12670,25930,4.4],[0,3,0,3,5,3,0,0,1,18700,1120,11080,3.9],
-      [1,2,1,0,6,1,2,0,1,12800,2300,6500,4.8],[2,1,2,1,0,2,2,0,3,84000,18480,32520,4.8],[3,1,4,0,3,0,0,0,2,50400,1510,34490,4.5],
-      [3,1,3,1,0,1,1,0,1,28000,840,16160,4.3],[2,0,4,0,6,1,0,0,2,27200,5980,13220,4.6],[0,0,0,1,4,0,2,0,3,52800,3170,31030,4.6],
-      [0,2,1,1,4,1,2,0,2,35200,2110,20690,4.1],[3,0,2,1,4,1,1,0,2,37400,1120,23880,4.8],[3,2,4,2,8,3,0,0,2,34200,1030,22170,4.1],
-      [1,0,1,0,6,0,0,0,2,28800,5180,15620,4.3],[3,1,1,1,4,1,0,0,1,18700,560,11940,4.5],[2,0,2,2,1,2,1,0,2,91800,20200,36600,4.8],
-      [2,0,3,2,1,0,0,0,1,45900,10100,18300,4.4],[2,0,1,1,0,1,0,0,2,66500,14630,29870,3.9],[4,1,1,1,0,3,0,0,1,35000,5250,18750,3.8],
-      [2,3,2,1,4,2,1,0,2,37400,8230,16770,4.1],[2,0,3,2,1,2,0,0,2,97200,21380,40820,4.7],[3,0,4,0,2,1,2,0,1,25600,770,15330,4.7],
-      [2,1,4,2,1,1,2,0,2,86400,19010,32390,4.5],[0,1,2,2,1,1,0,0,2,91800,5510,51290,4.3],[2,0,4,3,5,1,0,0,1,19800,4360,8940,4.0],
-      [3,0,3,0,3,0,1,0,2,50400,1510,34490,4.2],[1,0,1,1,4,0,1,0,2,39600,7130,20070,4.6],[3,1,4,2,8,0,0,0,1,18000,540,11960,4.6],
-      [0,0,3,0,3,3,0,0,1,25200,1510,16490,4.7],[3,0,4,1,4,1,2,0,2,35200,1060,21740,4.5],[4,3,2,1,0,0,0,0,2,59500,8920,28580,4.2],
-      [4,1,1,2,8,1,0,0,1,16200,2430,8270,3.8],[0,3,2,1,4,2,0,0,2,37400,2240,22760,4.3],[2,2,2,2,8,1,1,0,2,32400,7130,14270,4.2],
-      [2,2,4,0,2,1,1,0,2,54400,11970,23430,4.6],[4,1,3,0,6,3,0,0,3,45600,6840,26760,4.1],[0,2,3,2,8,3,0,0,1,16200,970,9730,4.4],
-      [1,2,3,2,8,3,1,0,2,34200,6160,17040,4.1],[0,3,0,0,3,2,0,0,2,47600,2860,30340,4.2],[2,0,4,2,8,0,0,0,2,30600,6730,12870,4.4],
-      [0,2,2,3,5,2,1,0,3,59400,3560,36340,4.1],[3,0,3,1,0,1,2,0,3,84000,2520,48480,4.9],[0,0,0,1,4,0,0,0,1,19800,1190,12410,4.1],
-      [3,0,4,2,8,0,1,0,1,17100,510,11090,4.8],[4,0,2,3,7,0,1,0,3,61200,9180,32520,4.5],[2,1,3,1,0,0,0,0,1,35000,7700,16300,3.7],
-      [3,1,3,3,7,1,0,0,2,43200,1300,28900,4.3],[3,0,4,3,5,2,0,0,1,19800,590,12710,4.6],[2,0,3,3,7,0,2,0,2,38400,8450,16950,3.9],
-      [1,0,1,2,1,1,0,0,3,145800,26240,67060,4.7],[2,1,4,3,5,0,2,0,1,17600,3870,7230,4.4],[4,0,1,2,1,1,2,0,1,43200,6480,19220,4.6],
-      [4,1,2,1,4,0,1,0,2,39600,5940,21260,4.7],[0,3,0,0,6,3,1,0,1,15200,910,10290,4.7],[0,0,2,3,5,0,0,0,2,37400,2240,22160,4.0],
-      [2,0,2,1,4,2,0,0,2,41800,9200,20200,4.2],[2,0,4,3,5,0,1,0,2,39600,8710,17890,4.2],[0,1,2,0,3,1,2,0,1,22400,1340,13860,4.5],
-      [0,0,2,0,3,2,2,0,2,44800,2690,27710,4.6],[3,1,2,1,4,2,0,0,2,39600,1190,26010,4.3],[4,2,4,3,7,1,1,0,1,20400,3060,10840,4.2],
-      [2,2,3,3,7,2,1,0,1,21600,4750,10350,4.4],[4,0,2,0,3,3,2,0,3,67200,10080,35520,4.6],[2,0,2,1,0,2,0,0,1,33250,7320,14930,4.6],
-      [2,0,1,2,1,1,0,0,1,48600,10690,20410,4.6],[3,1,3,0,2,1,2,0,1,25600,770,15330,4.4],[2,0,2,1,0,0,1,0,3,89250,19640,36610,4.2],
-      [2,3,2,1,4,1,1,0,1,19800,4360,9240,4.3],[2,0,2,1,4,2,2,0,2,35200,7740,15060,4.2],[2,0,4,1,4,1,2,0,3,52800,11620,22580,4.5],
-      [2,0,2,1,0,1,1,0,2,59500,13090,24410,4.3],[4,0,3,0,3,1,0,0,1,26600,3990,15410,4.2],[2,1,2,2,8,2,1,0,3,48600,10690,21410,4.7],
-      [2,0,2,2,1,0,1,0,3,137700,30290,54910,4.7],[2,1,4,3,5,2,1,0,1,19800,4360,8940,4.3],[1,2,1,1,0,3,2,0,2,56000,10080,23920,4.5],
-      [4,1,1,1,4,1,2,0,1,17600,2640,8760,4.6],[2,2,4,1,0,2,1,0,3,89250,19640,36610,4.6],[1,0,1,3,5,2,1,0,1,20900,3760,10640,4.2],
-      [3,0,4,0,3,2,0,0,2,56000,1680,39920,4.2],[3,0,1,0,2,2,2,0,2,51200,1540,30660,4.2],[0,1,2,1,4,1,2,0,1,17600,1060,10340,4.6],
-      [1,2,1,0,2,0,1,0,2,64000,11520,33480,4.2],[3,3,4,1,0,1,1,0,2,70000,2100,45900,4.3],[2,0,4,0,3,2,0,0,2,56000,12320,29280,4.3],
-      [2,0,2,1,0,1,2,0,1,28000,6160,10840,4.4],[3,2,2,3,5,0,2,0,2,35200,1060,21140,4.5],[2,1,2,0,3,1,0,0,1,25200,5540,12460,4.5],
-      [1,1,2,2,8,1,0,0,2,32400,5830,15570,4.5],[3,2,3,0,3,0,1,0,3,79800,2390,55810,4.9],[3,2,4,0,2,1,1,0,2,57600,1730,36870,4.3],
-      [2,1,3,1,4,2,1,0,1,19800,4360,9240,4.1],[3,1,3,2,1,2,0,0,1,45900,1380,27020,4.4],[3,2,3,1,0,2,2,0,3,84000,2520,48480,4.4],
-      [0,0,2,1,4,2,1,0,2,39600,2380,24820,4.5],[2,3,3,0,6,0,2,0,1,12800,2820,5980,4.5],[3,0,1,1,0,0,0,0,1,33250,1000,21250,4.2],
-      [1,2,1,0,6,3,1,0,1,14400,2590,7810,4.6],[3,1,3,0,2,2,1,0,2,57600,1730,36870,4.2],[2,0,2,0,2,2,0,0,2,54400,11970,23430,4.3],
-      [2,0,3,3,5,1,0,0,2,39600,8710,17890,4.7],[2,1,4,3,5,2,1,0,1,18700,4110,8090,4.2],[1,3,2,0,2,3,1,0,2,57600,10370,28230,4.5],
-      [1,1,1,0,6,0,0,0,2,28800,5180,15620,4.5],[0,1,0,2,8,3,0,0,1,16200,970,9730,4.4],[2,0,1,0,3,1,0,0,2,50400,11090,24910,4.3],
-      [2,0,1,1,4,0,0,0,2,39600,8710,18490,4.2],[4,1,2,3,7,0,0,0,2,40800,6120,21680,4.2],[1,1,1,2,1,2,0,0,2,91800,16520,40280,4.6],
-      [3,0,3,1,4,1,0,0,1,18700,560,11940,4.6],[0,0,3,1,4,0,0,0,2,39600,2380,24820,4.5],[4,1,0,0,3,2,1,0,1,26600,3990,15410,4.3],
-      [2,0,4,2,8,0,0,0,1,15300,3370,6430,4.1],[1,0,1,0,3,1,0,0,2,50400,9070,26930,4.5],[3,2,3,0,2,1,2,0,1,25600,770,15330,4.5],
-      [0,0,2,2,1,0,0,0,3,153900,9230,92170,4.5],[4,1,1,1,0,1,1,0,2,66500,9980,34520,4.2],[0,0,0,1,4,1,1,0,2,39600,2380,24820,4.4],
-      [3,3,3,1,0,1,0,0,2,66500,2000,42500,4.4],[4,0,1,1,0,0,2,0,2,56000,8400,25600,4.1],[3,0,3,3,7,1,0,0,2,43200,1300,28900,4.4],
-      [2,2,4,2,1,1,2,0,2,86400,19010,32390,4.6],[3,0,2,1,0,0,1,0,1,33250,1000,21250,4.4],[2,0,2,1,4,0,0,0,1,19800,4360,9240,4.2],
-      [2,1,1,1,0,1,1,0,1,29750,6540,12210,4.4],[0,1,3,0,2,1,1,0,1,32000,1920,20580,4.2],[2,0,3,1,4,1,0,0,2,41800,9200,20200,4.1],
-      [3,2,3,2,1,1,0,0,1,51300,1540,32260,4.4],[3,2,3,2,8,2,1,0,2,34200,1030,22170,4.4],[3,1,3,1,0,0,0,0,1,33250,1000,21250,4.4],
-      [2,0,1,1,4,1,1,0,1,19800,4360,9240,4.4],[4,0,1,3,5,2,1,0,1,20900,3140,11260,4.3],[2,0,2,1,0,1,0,0,2,59500,13090,24410,4.4],
-      [3,0,3,3,7,2,1,0,3,61200,1840,39860,4.4],[2,0,3,2,8,2,2,0,3,43200,9500,17200,4.5],[3,2,4,1,0,0,2,0,2,56000,1680,32320,4.5],
-      [4,1,0,1,4,1,0,0,1,19800,2970,10630,4.4],[0,0,0,0,3,3,1,0,1,26600,1600,17800,4.4],[2,2,2,3,5,1,0,0,2,37400,8230,16170,4.4],
-      [3,0,4,0,3,1,2,0,2,44800,1340,29060,4.6],[3,0,4,2,8,0,1,0,2,34200,1030,22170,4.3],[1,2,1,0,3,1,1,0,2,50400,9070,26930,4.5],
-      [0,1,2,1,0,0,0,0,3,89250,5360,50890,4.5],[2,1,1,1,0,1,1,0,1,31500,6930,13570,4.5],[2,0,2,2,1,0,1,0,2,91800,20200,36600,4.5],
-      [1,2,1,1,0,2,1,0,2,63000,11340,29660,4.3],[0,1,0,1,0,1,0,0,2,66500,3990,40510,4.5],[2,2,2,3,7,0,1,0,1,21600,4750,10350,4.5],
-      [2,0,2,0,3,1,1,0,1,23800,5240,11360,4.5],[2,0,3,0,2,3,1,0,1,27200,5980,11720,4.4],[0,0,0,3,5,2,0,0,1,18700,1120,11080,4.4],
-      [0,0,4,2,1,1,1,0,1,51300,3080,30720,4.5],[1,1,1,0,2,1,1,0,1,28800,5180,14120,4.5],[4,0,2,1,0,0,1,0,2,59500,8920,28580,4.5],
-      [2,0,2,0,3,1,0,0,3,75600,16630,37370,4.4],[3,2,3,1,0,1,0,0,1,33250,1000,21250,4.5],[0,1,0,1,4,0,2,0,2,35200,2110,20690,4.5],
-      [4,1,2,3,7,0,0,0,3,68400,10260,38640,4.3],[2,0,3,2,1,2,1,0,1,48600,10690,20410,4.3],[4,1,0,2,8,0,0,0,2,32400,4860,16540,4.6],
-      [2,0,1,0,2,1,2,0,1,25600,5630,10470,4.3],[2,0,4,1,4,1,1,0,2,37400,8230,16770,4.6],[3,1,3,0,2,2,0,0,2,57600,1730,36870,4.4],
-      [2,1,4,1,4,0,0,0,2,37400,8230,16770,4.4],[2,0,4,0,2,0,2,0,3,76800,16900,31400,4.5],[2,0,3,1,0,1,0,0,1,31500,6930,13570,4.6],
-      [1,2,1,1,4,0,1,0,2,41800,7520,21880,4.4],[0,3,4,1,0,2,0,0,2,59500,3570,33930,4.3],[0,0,2,2,1,1,2,0,1,43200,2590,23110,4.3],
-      [2,0,3,0,2,0,0,0,1,28800,6340,12960,4.6],[3,0,2,2,8,2,1,0,2,32400,970,20430,4.4],[0,1,2,2,1,3,1,0,1,51300,3080,30720,4.4],
-      [2,0,2,3,5,1,0,0,1,18700,4110,8090,4.5],[3,0,3,0,6,3,1,0,3,40800,1220,27580,4.6],[1,0,1,0,3,1,2,0,1,22400,4030,11170,4.5],
-      [1,3,1,3,7,0,0,0,3,64800,11660,33640,4.4],[1,3,2,1,0,2,0,0,1,29750,5360,13390,4.5],[1,3,1,3,5,2,0,0,1,19800,3560,9740,4.5],
-      [0,0,4,1,0,1,0,0,2,66500,3990,40510,4.4],[4,0,2,0,2,0,0,0,2,57600,8640,29960,4.5],[2,2,3,1,0,0,1,0,1,35000,7700,16300,4.4],
-      [2,1,3,2,1,0,1,0,2,102600,22570,45030,4.5],[3,1,4,0,3,2,0,0,1,23800,710,15890,4.5],[0,1,0,2,8,1,0,0,3,45900,2750,26650,4.4],
-      [0,3,4,1,4,3,0,0,1,18700,1120,11380,4.4],[2,0,3,1,0,1,2,0,2,56000,12320,21680,4.4],[2,1,2,1,4,1,1,0,3,56100,12340,25160,4.3],
-      [3,0,2,2,8,0,0,0,1,15300,460,9340,4.3],[2,0,1,0,6,1,0,0,3,43200,9500,21700,4.5],[2,1,2,0,3,1,1,0,2,47600,10470,22730,4.4],
-      [2,0,3,2,1,0,1,0,1,45900,10100,18300,4.4],[1,1,1,1,4,1,0,0,1,19800,3560,10040,4.5],[0,2,3,1,4,2,1,0,2,39600,2380,24820,4.5],
-      [3,0,2,2,1,2,0,0,2,91800,2750,54050,4.5],[4,2,3,1,0,2,0,0,1,31500,4720,15780,4.5],[0,0,3,2,1,1,0,0,3,137700,8260,76940,4.5],
-      [1,2,1,0,6,3,1,0,3,43200,7780,23420,4.4],[2,0,1,0,3,2,0,0,2,50400,11090,24910,4.5],[3,1,2,2,1,2,1,0,1,54000,1620,34880,4.4],
-      [0,0,2,0,2,2,1,0,1,27200,1630,16070,4.5],[1,1,1,2,8,1,2,0,1,14400,2590,6310,4.5],[3,2,3,3,7,0,1,0,1,20400,610,13290,4.4],
-      [3,1,3,1,0,0,0,0,1,33250,1000,21250,4.
+      const formatWon = (num) => Math.round(num).toLocaleString('ko-KR') + '원';
+      const formatMan = (num) => Math.round(num).toLocaleString('ko-KR') + '만';
+
+      function computeFactor() {
+        let factor = 1;
+        if (state.channel === '자사몰') factor *= 0.58;
+        if (state.channel === '외부몰') factor *= 0.42;
+        if (state.region === '수도권') factor *= 0.64;
+        if (state.region === '비수도권') factor *= 0.36;
+        if (state.utm === '검색광고') factor *= 0.41;
+        if (state.utm === '소셜/콘텐츠') factor *= 0.34;
+        if (state.utm === '직접/CRM') factor *= 0.25;
+
+        if (state.selectedCategory) {
+          const idx = BASE_DATA.categories.labels.indexOf(state.selectedCategory);
+          if (idx >= 0) factor *= BASE_DATA.categories.salesMan[idx] / 1113;
+        }
+        if (state.selectedAge) {
+          const idx = BASE_DATA.ages.labels.indexOf(state.selectedAge);
+          if (idx >= 0) factor *= BASE_DATA.ages.qty[idx] / BASE_DATA.qty;
+        }
+        if (state.selectedMonth) {
+          const idx = BASE_DATA.months.labels.indexOf(state.selectedMonth);
+          if (idx >= 0) factor *= BASE_DATA.months.values[idx] / 1113;
+        }
+        if (state.selectedTier) {
+          const idx = BASE_DATA.tiers.labels.indexOf(state.selectedTier);
+          if (idx >= 0) factor *= BASE_DATA.tiers.values[idx] / 1113;
+        }
+        if (state.preset === 'd2c') factor *= 0.62;
+        if (state.preset === 'vip') factor *= 0.34;
+        if (state.preset === 'genz') factor *= 0.63;
+
+        return Math.max(0.08, Math.min(1, factor));
+      }
+
+      // Charts initialization
+      const categoryChart = new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+          labels: [...BASE_DATA.categories.labels],
+          datasets: [
+            {
+              label: '실매출액(만원)',
+              data: [...BASE_DATA.categories.salesMan],
+              backgroundColor: '#1d4ed8',
+              borderRadius: 4,
+              barPercentage: 0.62,
+              categoryPercentage: 0.52
+            },
+            {
+              label: '영업이익(만원)',
+              data: [...BASE_DATA.categories.profitMan],
+              backgroundColor: '#0f766e',
+              borderRadius: 4,
+              barPercentage: 0.62,
+              categoryPercentage: 0.52
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            const clickedLabel = BASE_DATA.categories.labels[elements[0].index];
+            state.selectedCategory = state.selectedCategory === clickedLabel ? null : clickedLabel;
+            updateDashboard();
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, font: { size: 11.5 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}만원`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11.5, weight: '500' } }
+            },
+            y: {
+              beginAtZero: true,
+              max: 420,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                stepSize: 50,
+                font: { size: 11 },
+                callback: (val) => (val % 50 === 0 ? `${val}만` : '')
+              }
+            }
+          }
+        }
+      });
+
+      const ageChart = new Chart(document.getElementById('ageChart'), {
+        type: 'bar',
+        data: {
+          labels: [...BASE_DATA.ages.labels],
+          datasets: [
+            {
+              label: '판매수량(개)',
+              data: [...BASE_DATA.ages.qty],
+              backgroundColor: '#1d4ed8',
+              borderRadius: 4,
+              barThickness: 22
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            const clickedLabel = BASE_DATA.ages.labels[elements[0].index];
+            state.selectedAge = state.selectedAge === clickedLabel ? null : clickedLabel;
+            updateDashboard();
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `판매수량: ${ctx.parsed.x}개`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 160,
+              grid: { color: '#f1f5f9' },
+              ticks: { stepSize: 20, font: { size: 11 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 11.5, weight: '500' } }
+            }
+          }
+        }
+      });
+
+      const productChart = new Chart(document.getElementById('productChart'), {
+        type: 'bar',
+        data: {
+          labels: [...BASE_DATA.products.labels],
+          datasets: [
+            {
+              label: '실매출액(만원)',
+              data: [...BASE_DATA.products.salesMan],
+              backgroundColor: '#1d4ed8',
+              borderRadius: 3,
+              barThickness: 8
+            },
+            {
+              label: '영업이익(만원)',
+              data: [...BASE_DATA.products.profitMan],
+              backgroundColor: '#0f766e',
+              borderRadius: 3,
+              barThickness: 8
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            const prodName = BASE_DATA.products.labels[elements[0].index];
+            state.selectedProduct = prodName;
+            openStrategyModal(prodName);
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.x.toLocaleString()}만원`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 250,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                stepSize: 50,
+                font: { size: 10.5 },
+                callback: (val) => `${val}만`
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      const tierChart = new Chart(document.getElementById('tierChart'), {
+        type: 'doughnut',
+        data: {
+          labels: [...BASE_DATA.tiers.labels],
+          datasets: [
+            {
+              data: [...BASE_DATA.tiers.values],
+              backgroundColor: [...BASE_DATA.tiers.colors],
+              borderColor: '#ffffff',
+              borderWidth: 3,
+              hoverOffset: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            const tierName = BASE_DATA.tiers.labels[elements[0].index];
+            state.selectedTier = state.selectedTier === tierName ? null : tierName;
+            updateDashboard();
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${ctx.parsed.toLocaleString()}만원`
+              }
+            }
+          }
+        }
+      });
+
+      const monthChart = new Chart(document.getElementById('monthChart'), {
+        type: 'doughnut',
+        data: {
+          labels: [...BASE_DATA.months.labels],
+          datasets: [
+            {
+              data: [...BASE_DATA.months.values],
+              backgroundColor: [...BASE_DATA.months.colors],
+              borderColor: '#ffffff',
+              borderWidth: 3,
+              hoverOffset: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            const monthName = BASE_DATA.months.labels[elements[0].index];
+            state.selectedMonth = state.selectedMonth === monthName ? null : monthName;
+            updateDashboard();
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${ctx.parsed.toLocaleString()}만원`
+              }
+            }
+          }
+        }
+      });
+
+      function updateDashboard() {
+        const factor = computeFactor();
+        const isDefault =
+          factor === 1 &&
+          !state.selectedCategory &&
+          !state.selectedAge &&
+          !state.selectedMonth &&
+          !state.selectedTier &&
+          !state.preset &&
+          state.channel === 'ALL' &&
+          state.region === 'ALL' &&
+          state.utm === 'ALL';
+
+        const netSales = isDefault ? BASE_DATA.netSales : Math.round(BASE_DATA.netSales * factor);
+        const profitBoost = state.preset === 'd2c' ? 1.04 : 1.0;
+        const opProfit = isDefault ? BASE_DATA.opProfit : Math.round(BASE_DATA.opProfit * factor * profitBoost);
+        const feeRate = state.preset === 'd2c' ? 0.089 : 0.124;
+        const channelFee = isDefault ? BASE_DATA.channelFee : Math.round(netSales * feeRate);
+        const qty = isDefault ? BASE_DATA.qty : Math.max(12, Math.round(BASE_DATA.qty * factor));
+        const orders = isDefault ? BASE_DATA.orders : Math.max(8, Math.round(BASE_DATA.orders * factor));
+
+        const marginPct = ((opProfit / Math.max(1, netSales)) * 100).toFixed(1);
+        const feePct = ((channelFee / Math.max(1, netSales)) * 100).toFixed(1);
+        const targetForSlice = BASE_DATA.targetSales * factor;
+        const deltaPct = (((netSales - targetForSlice) / Math.max(1, targetForSlice)) * 100).toFixed(1);
+
+        document.getElementById('kpiNetSales').textContent = formatWon(netSales);
+        document.getElementById('kpiOpProfit').textContent = formatWon(opProfit);
+        document.getElementById('kpiChannelFee').textContent = formatWon(channelFee);
+        document.getElementById('kpiQty').textContent = `${qty.toLocaleString()}개`;
+        document.getElementById('kpiOrdersNote').textContent = `${orders.toLocaleString()}건 주문`;
+
+        document.getElementById('salesDeltaBadge').textContent = `${Number(deltaPct) >= 0 ? '+' : ''}${deltaPct}% 목표 대비`;
+        document.getElementById('profitMarginBadge').textContent = `이익률 ${marginPct}%`;
+        document.getElementById('bannerMarginPill').textContent = `이익률 ${marginPct}%`;
+        document.getElementById('feeRatioBadge').textContent = `매출의 ${feePct}%`;
+
+        document.getElementById('salesProgressBar').style.width = `${Math.min(100, Math.max(15, (netSales / Math.max(1, targetForSlice)) * 100))}%`;
+        document.getElementById('profitProgressBar').style.width = `${Math.min(100, Math.max(15, (Number(marginPct) / 55) * 100))}%`;
+
+        document.getElementById('salesTargetNote').textContent =
+          `기준 목표 ${formatWon(targetForSlice)} 대비 (${orders.toLocaleString()}건 거래)`;
+
+        const defenseGain = Math.round(channelFee * 0.35);
+        document.getElementById('insightBannerText').textContent =
+          `현재 채널 수수료로 총 ${formatWon(channelFee)}(매출의 ${feePct}%)이 지출되고 있습니다. 고수수료 외부몰 트래픽 일부를 자사몰로 전환 시 약 ${formatWon(defenseGain)}의 추가 영업이익 방어가 가능합니다.`;
+
+        // Update charts
+        categoryChart.data.datasets[0].data = BASE_DATA.categories.salesMan.map((v) => Math.round(v * factor));
+        categoryChart.data.datasets[1].data = BASE_DATA.categories.profitMan.map((v) => Math.round(v * factor * profitBoost));
+        categoryChart.update();
+
+        ageChart.data.datasets[0].data = BASE_DATA.ages.qty.map((v) => Math.max(2, Math.round(v * factor)));
+        ageChart.update();
+
+        productChart.data.datasets[0].data = BASE_DATA.products.salesMan.map((v) => Math.round(v * factor));
+        productChart.data.datasets[1].data = BASE_DATA.products.profitMan.map((v) => Math.round(v * factor * profitBoost));
+        productChart.update();
+
+        const tierValues = BASE_DATA.tiers.values.map((v) => Math.round(v * factor));
+        tierChart.data.datasets[0].data = tierValues;
+        tierChart.update();
+        const tierSumMan = tierValues.reduce((a, b) => a + b, 0);
+        document.getElementById('tierCenterTotal').textContent = formatMan(tierSumMan);
+
+        const monthValues = BASE_DATA.months.values.map((v) => Math.round(v * factor));
+        monthChart.data.datasets[0].data = monthValues;
+        monthChart.update();
+        const monthSumMan = monthValues.reduce((a, b) => a + b, 0);
+        document.getElementById('monthCenterTotal').textContent = formatMan(monthSumMan);
+
+        // Badges & active filter status
+        document.getElementById('topCategoryBadge').textContent =
+          state.selectedCategory ? `선택: ${state.selectedCategory}` : '최고 매출: 선케어/베이스';
+        document.getElementById('topAgeBadge').textContent =
+          state.selectedAge ? `선택: ${state.selectedAge.split('(')[0]}` : '주력: 20대 후반';
+
+        const activeChips = [];
+        if (state.preset) activeChips.push(`뷰: ${state.preset.toUpperCase()}`);
+        if (state.channel !== 'ALL') activeChips.push(`채널: ${state.channel}`);
+        if (state.region !== 'ALL') activeChips.push(`권역: ${state.region}`);
+        if (state.utm !== 'ALL') activeChips.push(`유입: ${state.utm}`);
+        if (state.selectedCategory) activeChips.push(`카테고리: ${state.selectedCategory}`);
+        if (state.selectedAge) activeChips.push(`연령: ${state.selectedAge}`);
+        if (state.selectedTier) activeChips.push(`등급: ${state.selectedTier}`);
+        if (state.selectedMonth) activeChips.push(`월: ${state.selectedMonth}`);
+
+        const statusEl = document.getElementById('activeFilterStatus');
+        const resetBtn = document.getElementById('resetBtn');
+        if (activeChips.length > 0) {
+          statusEl.textContent = `적용 필터: ${activeChips.join(' · ')}`;
+          resetBtn.classList.add('has-active');
+        } else {
+          statusEl.textContent = '차트 막대·조각 클릭 시 전체 지표가 즉시 연동됩니다';
+          resetBtn.classList.remove('has-active');
+        }
+      }
+
+      function openStrategyModal(productName) {
+        const modal = document.getElementById('strategyModal');
+        const title = document.getElementById('modalTitle');
+        const summary = document.getElementById('modalSummary');
+        const list = document.getElementById('modalActionList');
+
+        if (productName) {
+          title.textContent = `맞춤 실행 전략 — ${productName}`;
+          summary.textContent = '선택한 상품의 공헌이익률 방어 및 자사몰 전환율을 높이기 위한 액션 플랜입니다.';
+          list.innerHTML = `
+            <li><strong>앵커링 가격 구성:</strong> 단품 비교 시 세트/리필 구성의 체감 절감액을 강조해 장바구니 객단가(AOV)를 끌어올립니다.</li>
+            <li><strong>자사몰 단독 혜택:</strong> 외부몰 유입 고객 대상 첫 구매·재구매 쿠폰을 자사몰 전용으로 설계해 수수료 누수를 줄입니다.</li>
+            <li><strong>리뷰 소셜 프루프:</strong> 평점 4.50 회복을 목표로 사용 전·후 후기 및 20대 사회초년생 타깃 숏폼 소재를 우선 노출합니다.</li>
+          `;
+        } else {
+          title.textContent = '수익성 개선 · 실행 전략 상세 보기';
+          summary.textContent = '손실 회피(Loss Aversion) 및 기준점(Anchoring) 프레이밍을 적용한 운영 제안입니다.';
+          list.innerHTML = `
+            <li><strong>채널 수수료 절감:</strong> 외부몰 상위 SKU의 자사몰 유입 랜딩을 강화해 약 484,676원 수준의 영업이익 방어를 목표로 합니다.</li>
+            <li><strong>상위 3종 파레토 집중:</strong> 베스트셀러 듀오 기프트박스, 글로우 쿠션 파운데이션, 톤업 무기지차 선크림 중심 번들 프로모션을 운영합니다.</li>
+            <li><strong>VIP·20대 코호트 리텐션:</strong> 20대 후반·초반 타깃의 재구매 주기에 맞춘 CRM 메시지와 VIP 등급 전용 혜택으로 이익률 55.0% 달성을 지원합니다.</li>
+          `;
+        }
+
+        modal.classList.add('open');
+      }
+
+      function closeStrategyModal() {
+        document.getElementById('strategyModal').classList.remove('open');
+      }
+
+      // Event Listeners
+      document.getElementById('channelFilter').addEventListener('change', (e) => {
+        state.channel = e.target.value;
+        e.target.classList.toggle('active-filter', e.target.value !== 'ALL');
+        updateDashboard();
+      });
+
+      document.getElementById('regionFilter').addEventListener('change', (e) => {
+        state.region = e.target.value;
+        e.target.classList.toggle('active-filter', e.target.value !== 'ALL');
+        updateDashboard();
+      });
+
+      document.getElementById('utmFilter').addEventListener('change', (e) => {
+        state.utm = e.target.value;
+        e.target.classList.toggle('active-filter', e.target.value !== 'ALL');
+        updateDashboard();
+      });
+
+      document.querySelectorAll('.quick-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.preset;
+          state.preset = state.preset === preset ? null : preset;
+          document.querySelectorAll('.quick-chip').forEach((c) => c.classList.remove('active'));
+          if (state.preset) btn.classList.add('active');
+          updateDashboard();
+        });
+      });
+
+      document.querySelectorAll('#tierLegend .legend-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          const tier = item.dataset.tier;
+          state.selectedTier = state.selectedTier === tier ? null : tier;
+          updateDashboard();
+        });
+      });
+
+      document.querySelectorAll('#monthLegend .legend-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          const month = item.dataset.month;
+          state.selectedMonth = state.selectedMonth === month ? null : month;
+          updateDashboard();
+        });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state.channel = 'ALL';
+        state.region = 'ALL';
+        state.utm = 'ALL';
+        state.preset = null;
+        state.selectedCategory = null;
+        state.selectedAge = null;
+        state.selectedMonth = null;
+        state.selectedTier = null;
+        state.selectedProduct = null;
+
+        ['channelFilter', 'regionFilter', 'utmFilter'].forEach((id) => {
+          const el = document.getElementById(id);
+          el.value = 'ALL';
+          el.classList.remove('active-filter');
+        });
+        document.querySelectorAll('.quick-chip').forEach((c) => c.classList.remove('active'));
+        updateDashboard();
+      });
+
+      document.getElementById('openStrategyBtn').addEventListener('click', () => openStrategyModal(null));
+      document.getElementById('closeModalBtn').addEventListener('click', closeStrategyModal);
+      document.getElementById('confirmModalBtn').addEventListener('click', closeStrategyModal);
+      document.getElementById('strategyModal').addEventListener('click', (e) => {
+        if (e.target.id === 'strategyModal') closeStrategyModal();
+      });
+
+      updateDashboard();
+    })();
+  </script>
+</body>
+</html>
